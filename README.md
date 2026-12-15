@@ -13,9 +13,12 @@ This project transforms a flat map into a dynamic world using raycasting, moveme
 
 ## 🛠️ Build and launch
 
+The Makefile targets macOS. Install GLFW, build MLX42, and point `MLX_DIR` to the MLX42 checkout. If GLFW is installed outside Homebrew, pass its installation prefix as `GLFW_PREFIX`. Use a case-sensitive checkout because the repository contains headers whose capitalization differs.
+
 ```bash
-make
-./cub3d maps/map.cub
+cd cub3d
+make MLX_DIR=/path/to/MLX42
+./cub3D map.cub
 ```
 
 ## 💡 What this project teaches
