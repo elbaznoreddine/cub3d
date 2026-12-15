@@ -13,8 +13,10 @@
 NAME=cub3D
 # MFLAGS = -lmlx -framework OpenGL -framework Appkit
 FLAGS= -Werror -Wextra -Wall -fsanitize=address -g3
-MLX_DIR = /mnt/homes/noel-baz/Documents/MLX42
-MLXFLAGS = -framework Cocoa -framework OpenGL -framework IOKit $(MLX_DIR)/build/libmlx42.a  -Iinclude -lglfw -L"/mnt/homes/noel-baz/.brew/opt/glfw/lib"
+MLX_DIR ?= $(CURDIR)/MLX42
+GLFW_PREFIX ?= $(shell brew --prefix glfw 2>/dev/null)
+MLX_CPPFLAGS = -I"$(MLX_DIR)/include"
+MLXFLAGS = "$(MLX_DIR)/build/libmlx42.a" $(if $(GLFW_PREFIX),-L"$(GLFW_PREFIX)/lib") -lglfw -framework Cocoa -framework OpenGL -framework IOKit
 
 PARSE= parsing/func_utils/utils_1.c parsing/utils_parse.c parsing/parse_config.c parsing/get_next_line.c \
 	   parsing/func_utils/utils_2.c parsing/parse.c parsing/map_parse.c parsing/map_parse1.c \
@@ -48,15 +50,15 @@ BOBJ=$(BPARSE:.c=.o) $(BEXEC:.c=.o)
 all: $(NAME)
 
 $(NAME): $(OBJ) cub3D.h
-	@cc $(FLAGS) $(MFLAGS) $(OBJ) -o $(NAME) $(MLXFLAGS)
+	@$(CC) $(FLAGS) $(MFLAGS) $(OBJ) -o $(NAME) $(MLXFLAGS)
 	@echo "Compilation done;"
 
 bonus: $(BOBJ) bonus/cub3D_bonus.h
-	@cc $(FLAGS) $(MFLAGS) $(BOBJ) -o $(NAME)_bonus $(MLXFLAGS)
+	@$(CC) $(FLAGS) $(MFLAGS) $(BOBJ) -o $(NAME)_bonus $(MLXFLAGS)
 	@echo "Compilation done;"
 
 %.o:%.c cub3D.h bonus/cub3D_bonus.h
-	@cc $(FLAGS) $(MFLAGS) -c $< -o $@
+	@$(CC) $(CPPFLAGS) $(MLX_CPPFLAGS) $(FLAGS) $(MFLAGS) -c $< -o $@
 clean:
 	@rm -rf $(OBJ) $(BOBJ)
 fclean: clean
